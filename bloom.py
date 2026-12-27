@@ -363,6 +363,7 @@ SAMPLES = 10, 36            # moments blended into a calm frame, and into a fast
 SHUTTER = 0.6               # how long the shutter stays open, in frames
 APERTURE = 0.0035           # lens radius: larger means softer foreground and background
 LENS = None
+CRISP = 0.0                 # 1: sharper letters under a thinner halo
 
 
 def expose(shot, t, focus, view):
@@ -605,13 +606,20 @@ def backdrop(t):
 
 def finish(img, emit, zoom=1.0):
     """Light the letters up: a tight halo, a soft one, and a wide haze."""
+    if CRISP:
+        img, emit = ((x + 0.6 * CRISP * (x - blur(x, 1.2))).clamp_min(0) for x in (img, emit))
+        zoom = zoom * (1 - 0.3 * CRISP)
     img = img + 0.9 * emit
+    line = img.amax(1, keepdim=True)
     for sigma, gain in ((2.2 * zoom, 1.00), (7 * zoom, 0.95), (22, 0.75), (70, 0.60)):
         img = img + gain * blur(emit, sigma)
     peak = img.amax(1, keepdim=True).clamp_min(1e-6)
     tone = 1 - torch.exp(-1.6 * peak)          # compress brightness, keep the hue
     out = img / peak * tone
-    return out + (1 - out) * 0.45 * ((peak - 1.6) / 3).clamp(0, 1)
+    out = out + (1 - out) * 0.45 * ((peak - 1.6) / 3).clamp(0, 1)
+    if CRISP:                                  # video keeps light sharper than colour: give edges some white
+        out = out + (1 - out) * 0.30 * CRISP * (line - blur(line, 1.6)).clamp(0, 1)
+    return out
 
 
 # ---- the code panel ----
