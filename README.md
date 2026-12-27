@@ -9,6 +9,7 @@ Written in Python, no 3D software. Videos: [@pythvisuals](https://www.instagram.
 | `field.py` | a field of 2,792 tulips |
 | `orchid.py` | an orchid over water that writes back |
 | `rose.py` | a rose with a letter hidden inside |
+| `lily.py` | fireworks over a town that turn into a bouquet of lilies |
 
 `bloom.py` is the engine they all share, so keep it in the same folder.
 
