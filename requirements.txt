@@ -1,0 +1,6 @@
+numpy
+scipy
+torch
+pillow
+pygments
+imageio-ffmpeg
