@@ -11,6 +11,7 @@ Written in Python, no 3D software. Videos: [@pythvisuals](https://www.instagram.
 | `rose.py` | a rose with a letter hidden inside |
 | `lily.py` | fireworks over a town that turn into a bouquet of lilies |
 | `spider.py` | red spider lilies growing out of a puddle in the rain |
+| `cherry.py` | a cherry tree that lives through a whole year |
 
 `bloom.py` is the engine they all share, so keep it in the same folder.
 
