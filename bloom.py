@@ -627,6 +627,7 @@ ROW = 32                    # height of one line of code
 
 
 FILES = [__file__]          # what the panel shows, in order
+LOOP = False                # the last line of code leads back to the first
 
 
 @lru_cache
@@ -672,6 +673,9 @@ def code_strip():
 
 def code_place(t):
     """Scroll position in pixels: first line at the start, last line at the end."""
+    if LOOP:
+        x = t / SECONDS
+        return (x - 0.85 * math.sin(2 * math.pi * x) / (2 * math.pi)) * code_strip()[0].shape[2]
     soft, end = 1.2, SECONDS - 0.5
     x = min(max(t, 0.0), end)
     run = end - soft
@@ -686,11 +690,14 @@ def code_place(t):
 
 def code_panel(t):
     (strip, starts), high, top = code_strip(), H - STAGE_H, 74
-    name = [n for y0, n in starts if y0 <= code_place(t) + 2 * ROW][-1]
+    now = (code_place(t) + 2 * ROW) % strip.shape[2] if LOOP else code_place(t) + 2 * ROW
+    name = [n for y0, n in starts if y0 <= now][-1]
     y = torch.arange(high, device=DEV, dtype=torch.float32)
     text = 0
     for k in range(5):                              # a touch of motion blur
         at = y - top + code_place(t + k / 5 * 0.12 / FPS)
+        if LOOP:
+            at = at % strip.shape[2]
         ok = (at >= 0) & (at < strip.shape[2] - 1)
         at = at.clamp(0, strip.shape[2] - 1.01)
         i = at.long()
