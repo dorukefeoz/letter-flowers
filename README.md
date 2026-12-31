@@ -13,6 +13,7 @@ Written in Python, no 3D software. Videos: [@pythvisuals](https://www.instagram.
 | `spider.py` | red spider lilies growing out of a puddle in the rain |
 | `cherry.py` | a cherry tree that lives through a whole year |
 | `wisteria.py` | a wisteria tree that blooms again after every storm, in an endless loop (also needs `cherry.py`) |
+| `newyear2027.py` | a New Year 2027 firework lily finale over a snowy town (also needs `lily.py`, `rose.py`, `cherry.py`, `wisteria.py`) |
 
 `bloom.py` is the engine they all share, so keep it in the same folder.
 
