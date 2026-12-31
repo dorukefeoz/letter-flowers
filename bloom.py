@@ -402,7 +402,7 @@ def look(eye, at, up=(0, 1, 0)):
     return eye, torch.stack([r, torch.linalg.cross(f, r), f])   # x right, y down, z forward
 
 
-def draw(cells, cam, haze=(6.0, 14.0), deep=False):
+def draw(cells, cam, haze=(6.0, 14.0), deep=False, cutout=None):
     P, U, V, col, ch = (torch.cat(t) for t in zip(*cells))
     eye, R = cam
     w, h, f = W * SS, STAGE_H * SS, FOCAL * SS
@@ -443,6 +443,20 @@ def draw(cells, cam, haze=(6.0, 14.0), deep=False):
             i = inv[part]
             s, t = i[:, 0:1] * dx + i[:, 1:2] * dy, i[:, 2:3] * dx + i[:, 3:4] * dy
             hit = (s.abs() < 1.06) & (t.abs() < 1.06) & (x >= 0) & (x < w) & (y >= 0) & (y < h)
+            if cutout is not None:
+                cm = cutout[part]
+                if cm.any():
+                    _, gh, gw = ATLAS[0].shape
+                    back = (nrm[part[cm]] * (eye - P[part[cm]])).sum(-1) < 0
+                    sc = torch.where(back[:, None], -s[cm], s[cm])
+                    gx = ((sc.clamp(-1, 1) + 1) / 2 * gw - 0.5).clamp(0, gw - 1.001)
+                    gy = ((1 - t[cm].clamp(-1, 1)) / 2 * gh - 0.5).clamp(0, gh - 1.001)
+                    x0, y0 = gx.long(), gy.long()
+                    fx, fy = gx - x0, gy - y0
+                    gg = torch.where(back[:, None], ch[part[cm], None] // SIDES, ch[part[cm], None] % SIDES)
+                    a = ((ATLAS[0][gg, y0, x0] * (1 - fx) + ATLAS[0][gg, y0, x0 + 1] * fx) * (1 - fy)
+                         + (ATLAS[0][gg, y0 + 1, x0] * (1 - fx) + ATLAS[0][gg, y0 + 1, x0 + 1] * fx) * fy)
+                    hit[cm] &= a > 0.08
             d = z[part, None] + s * u[part, 2:3] + t * v[part, 2:3]
             key = ((d.clamp_min(0.01) * 1e6).long() << 24) | part[:, None]
             zbuf.scatter_reduce_(0, (y * w + x)[hit], key[hit], "amin")
